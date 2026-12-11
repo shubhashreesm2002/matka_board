@@ -18,7 +18,7 @@ import { marketDay, isCarried, isSpecial, lastDayBefore } from './store.js';
 import { createKv } from './kv.js';
 import { classify, observe, fromChart } from './history.js';
 import { computeStats } from './stats.js';
-import { publicSchedule } from './markets.js';
+import { publicSchedule, SCHEDULE } from './markets.js';
 import { DEFAULT_SETTINGS, applyUpdate, presentMarkets } from './settings.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -131,10 +131,14 @@ export function createServerlessHandler({ env = process.env, client: injected, k
 
   // ---------- recent-result history (Redis) ----------
 
+  // Only the markets the site lists; anything else stored from earlier is ignored.
+  const LISTED = new Set(SCHEDULE.filter((s) => s.source).map((s) => s.source));
+
   async function loadHistory() {
     if (!kv || Date.now() - hist.loadedAt < HISTORY_RELOAD_MS) return;
     const stored = await kv.hgetall(HISTORY_KEY);
     for (const [slug, json] of Object.entries(stored)) {
+      if (!LISTED.has(slug)) continue;
       try {
         hist.map.set(slug, JSON.parse(json));
       } catch {
