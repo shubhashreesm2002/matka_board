@@ -469,3 +469,22 @@ table.chart thead th:first-child { z-index: 3; }
 #home .toolbar { margin-bottom: 0; }
 #home .rlist { border-top: 0; border-bottom: 0; }
 #home .digits { margin-top: 0; }
+
+/* ---------- Live Update: pink heading bar, plain rows split by lines (no rounded boxes) ---------- */
+:root { --pink: #ff1493; }
+.liveupd { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; overflow: hidden;
+  background: #fff; border: 1px solid var(--pink); }
+.liveupd-h { justify-content: center; margin: 0; padding: 9px 12px; background: var(--pink); color: #fff;
+  font-size: 13px; letter-spacing: .08em; }
+.liveupd-h i { background: #fff; }
+.liveupd a, .liveupd a:hover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  max-width: none; padding: 8px 12px; border: 0; border-top: 1px solid var(--pink); border-radius: 0; background: transparent; text-align: center; }
+.liveupd-h + a { border-top: 0; }
+.liveupd a:hover { background: #fff0f8; }
+.liveupd a b { font-size: 16px; font-style: italic; overflow: visible; }
+.liveupd a span { font-size: 16px; max-width: none; }
+@media (max-width: 640px) {
+  .liveupd { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .liveupd-h { margin: 0; }
+  .liveupd a { justify-content: center; align-items: center; padding: 8px 12px; }
+}
