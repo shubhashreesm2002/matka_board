@@ -217,7 +217,7 @@ function renderHome() {
   // Mirror of the source's own "LIVE UPDATE" box
   const lu = (R.liveUpdates ?? []).filter((l) => R.markets.some((m) => m.slug === l.slug));
   document.getElementById('liveupd').innerHTML = lu.length
-    ? `<div class="liveupd"><span class="liveupd-h"><i></i>Live update</span>${lu
+    ? `<div class="liveupd"><span class="liveupd-h"><i></i>Live Matka Results</span>${lu
         .map((l) => `<a href="#/m/${l.slug}"><b>${esc(l.name)}</b><span>${esc(l.raw)}</span></a>`)
         .join('')}</div>`
     : '';
