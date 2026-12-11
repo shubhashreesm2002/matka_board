@@ -4,7 +4,6 @@ const $app = document.getElementById('app');
 const state = {
   results: null,
   connected: false,
-  query: '',
   favs: new Set(JSON.parse(localStorage.getItem('mb.favs') || '[]')),
   charts: new Map(), // slug -> chart
   stats: new Map(), // `${slug}:${days}` -> stats
@@ -60,7 +59,6 @@ const isSpecial = (j) => j?.length === 2 && (j[0] === j[1] || Math.abs(j[0] - j[
 const icons = {
   star: (on) =>
     `<svg width="18" height="18" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>`,
-  search: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>`,
   back: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>`,
 };
 
@@ -175,7 +173,7 @@ function renderHome() {
     .sort((a, b) => a.mins - b.mins)
     .slice(0, 4);
 
-  // keep the search box (and focus) across re-renders
+  // build the page frame once; later renders only fill its parts
   if (!document.getElementById('home')) {
     $app.innerHTML = `
       <section id="home">
@@ -183,17 +181,10 @@ function renderHome() {
         <div id="liveupd"></div>
         <div class="toolbar">
           <h2 class="live-h" id="live-h"></h2>
-          <label class="search">${icons.search}<input id="q" type="search" placeholder="Search markets…" autocomplete="off"></label>
         </div>
         <div class="grid" id="grid"></div>
         <section class="digits" id="digits" aria-labelledby="digits-h"></section>
       </section>`;
-    const q = document.getElementById('q');
-    q.value = state.query;
-    q.addEventListener('input', () => {
-      state.query = q.value;
-      renderHome();
-    });
   }
 
   document.getElementById('hero').innerHTML = `
@@ -234,18 +225,14 @@ function renderHome() {
   document.getElementById('live-h').innerHTML = `<span class="chev">❰❰❰</span><i></i><u>LIVE MATKA RESULT</u><span class="c">${counts.live}</span><span class="chev">❱❱❱</span>`;
 
   // only markets that are live right now: starred first, then the admin-defined order
-  const q = state.query.trim().toLowerCase();
   const shown = enriched
-    .filter(({ m, s }) => s.kind === 'live' && (!q || m.name.toLowerCase().includes(q)))
+    .filter(({ s }) => s.kind === 'live')
     .sort((a, b) => (state.favs.has(b.m.slug) - state.favs.has(a.m.slug)) || (a.m.position ?? 0) - (b.m.position ?? 0));
 
   const soonest = upNext.find((u) => u.label.startsWith('Open'));
   document.getElementById('grid').innerHTML = shown.length
     ? `<div class="rlist">${shown.map(({ m, s }, i) => rowHtml(m, s, i)).join('')}</div>`
-    : `<div class="empty-state">${
-        q ? 'No live market matches your search.'
-          : `No market is live right now.${soonest ? ` Next: <a href="#/m/${soonest.m.slug}">${esc(soonest.m.name)}</a>, ${soonest.label.toLowerCase()}.` : ''}`
-      }</div>`;
+    : `<div class="empty-state">No market is live right now.${soonest ? ` Next: <a href="#/m/${soonest.m.slug}">${esc(soonest.m.name)}</a>, ${soonest.label.toLowerCase()}.` : ''}</div>`;
   renderDigits();
 }
 
