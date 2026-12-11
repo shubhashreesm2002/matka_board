@@ -222,7 +222,7 @@ function renderHome() {
         .join('')}</div>`
     : '';
 
-  document.getElementById('live-h').innerHTML = `<span class="chev">❰❰❰</span><i></i><u>LIVE MATKA RESULT</u><span class="c">${counts.live}</span><span class="chev">❱❱❱</span>`;
+  document.getElementById('live-h').innerHTML = `<span class="chev">❰❰❰</span><i></i><u>MATKA RESULTS BY MARKET</u><span class="c">${counts.live}</span><span class="chev">❱❱❱</span>`;
 
   // only markets that are live right now: starred first, then the admin-defined order
   const shown = enriched
