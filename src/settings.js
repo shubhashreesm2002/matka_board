@@ -6,7 +6,7 @@ import path from 'node:path';
 export const DEFAULT_SETTINGS = Object.freeze({
   site: {
     title: 'Matka Board',
-    tagline: 'Welcome',
+    tagline: 'Welcome to Matka Board',
     footer: '',
     contactEmail: '',
     contactPhone: '',

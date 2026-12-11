@@ -188,7 +188,10 @@ function renderHome() {
   }
 
   document.getElementById('hero').innerHTML = `
-    <h1>${esc(R.site?.tagline || 'Welcome')}</h1>
+    <div class="intro">
+      <h1>${esc(R.site?.tagline || 'Welcome to Matka Board')}</h1>
+      <p>Matka Board is an online platform for fast Matka result updates. It is connected with Matka platforms to show the fastest results.</p>
+    </div>
     <div class="timings rates">
       <table>
         <thead><tr><th colspan="2">Rate Figure</th></tr></thead>
