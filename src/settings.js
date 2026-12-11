@@ -7,9 +7,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   site: {
     title: 'Matka Board',
     tagline: 'Welcome',
-    footer:
-      'Unofficial results mirror for information only. No betting, no tips, no predictions. ' +
-      "Results are read from public pages and may contain the source's errors.",
+    footer: '',
     contactEmail: '',
     contactPhone: '',
     contactNote: 'Questions, corrections or takedown requests? Write to us and we will reply within 2 working days.',

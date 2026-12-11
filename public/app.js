@@ -652,7 +652,9 @@ function applySite(site) {
   b.textContent = words.at(-1);
   brand.append(b);
   document.title = `${site.title} · Live results & charts`;
-  document.getElementById('footer-text').textContent = site.footer;
+  const foot = document.getElementById('footer-text');
+  foot.textContent = site.footer || '';
+  foot.hidden = !site.footer;
   const ann = document.getElementById('announcement');
   ann.textContent = '';
   if (site.announcement?.text) {
