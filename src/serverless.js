@@ -137,6 +137,13 @@ export function createServerlessHandler({ env = process.env, client: injected, k
   async function loadHistory() {
     if (!kv || Date.now() - hist.loadedAt < HISTORY_RELOAD_MS) return;
     const stored = await kv.hgetall(HISTORY_KEY);
+    // delete history of markets the site no longer lists
+    const unlisted = Object.keys(stored).filter((slug) => !LISTED.has(slug));
+    if (unlisted.length) {
+      await kv.hdel(HISTORY_KEY, unlisted);
+      console.log(`[history] removed ${unlisted.length} unlisted markets from storage`);
+    }
+    hist.stored = Object.keys(stored).length - unlisted.length;
     for (const [slug, json] of Object.entries(stored)) {
       if (!LISTED.has(slug)) continue;
       try {
@@ -162,6 +169,7 @@ export function createServerlessHandler({ env = process.env, client: injected, k
     const unknown = [];
     const sighting = (m) => ({ day: payload.day, raw: m.result.raw, status: m.result.status, openTime: m.openTime });
     for (const m of payload.markets) {
+      if (!LISTED.has(m.slug)) continue; // only the markets the site lists are stored
       const r = observe(hist.map.get(m.slug), sighting(m));
       if (r.list) {
         hist.map.set(m.slug, r.list);
@@ -322,7 +330,7 @@ export function createServerlessHandler({ env = process.env, client: injected, k
         try {
           await getResults();
           const storage = kv
-            ? { kind: kv.kind, marketsKnown: [...hist.map.values()].filter((h) => h?.length).length, loadedAt: hist.loadedAt ? new Date(hist.loadedAt).toISOString() : null, error: hist.error }
+            ? { kind: kv.kind, marketsKnown: [...hist.map.values()].filter((h) => h?.length).length, marketsStored: hist.stored ?? null, loadedAt: hist.loadedAt ? new Date(hist.loadedAt).toISOString() : null, error: hist.error }
             : null;
           return send(res, lastError ? 503 : 200, { ok: !lastError, mode: 'serverless', fetchedAt: latest?.fetchedAt ?? null, lastError, storage });
         } catch (err) {

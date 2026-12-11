@@ -34,6 +34,10 @@ export function createKv(env = process.env, { fetchImpl = fetch } = {}) {
       const pairs = Object.entries(fields).flat();
       if (pairs.length) await cmd('HSET', key, ...pairs);
     },
+    /** Remove fields from a hash. */
+    async hdel(key, fields) {
+      if (fields.length) await cmd('HDEL', key, ...fields);
+    },
   };
 }
 
@@ -50,6 +54,12 @@ export function createMemoryKv() {
     async hset(key, fields) {
       this.calls++;
       hashes.set(key, { ...(hashes.get(key) ?? {}), ...fields });
+    },
+    async hdel(key, fields) {
+      this.calls++;
+      const h = { ...(hashes.get(key) ?? {}) };
+      for (const f of fields) delete h[f];
+      hashes.set(key, h);
     },
   };
 }

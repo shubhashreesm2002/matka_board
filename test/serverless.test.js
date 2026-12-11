@@ -67,3 +67,16 @@ test('serverless: site text from environment variables, validated', () => {
   // an invalid value falls back to the defaults instead of crashing the function
   assert.equal(settingsFromEnv({ CONTACT_EMAIL: 'not-an-email' }).site.contactEmail, '');
 });
+
+test('serverless: stored history of markets the site does not list is deleted', async () => {
+  const { createMemoryKv } = await import('../src/kv.js');
+  const { SCHEDULE } = await import('../src/markets.js');
+  const kv = createMemoryKv();
+  const listed = SCHEDULE.find((s) => s.source).source;
+  await kv.hset('mb:history:v1', { [listed]: '[]', 'rajdhani-day': '[]', 'madhur-night': '[]' });
+  const handle = createServerlessHandler({ env: {}, client: fakeClient(), kv });
+  await call(handle, '/api/results');
+  const left = Object.keys(await kv.hgetall('mb:history:v1'));
+  assert.ok(left.includes(listed), 'listed market kept');
+  assert.ok(!left.includes('rajdhani-day') && !left.includes('madhur-night'), 'unlisted markets removed');
+});

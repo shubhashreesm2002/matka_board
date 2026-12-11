@@ -80,7 +80,7 @@ test('serverless + store: history is saved and used for carried/previous', async
         liveUpdates: [],
         markets: [
           { name: 'KALYAN', slug: 'kalyan', openTime: '15:45', closeTime: '17:45', result: { raw: '150-67-377', status: 'closed', jodi: '67' } },
-          { name: 'NEW ONE', slug: 'new-one', openTime: '11:00', closeTime: '12:00', result: { raw: '578-01-380', status: 'closed', jodi: '01' } },
+          { name: 'SRIDEVI', slug: 'sridevi', openTime: '11:00', closeTime: '12:00', result: { raw: '578-01-380', status: 'closed', jodi: '01' } },
         ],
       };
     },
@@ -95,11 +95,11 @@ test('serverless + store: history is saved and used for carried/previous', async
   const by = Object.fromEntries(j.markets.map((m) => [m.slug, m]));
   assert.equal(j.storage, 'memory');
   assert.equal(by.kalyan.carried, true, 'yesterday\'s Kalyan result is not today\'s');
-  // "new-one" had no history: seeded from its chart, which shows the same result yesterday
-  assert.equal(by['new-one'].carried, true);
-  assert.equal(by['new-one'].previous.date, '2026-12-08');
+  // "sridevi" had no history: seeded from its chart, which shows the same result yesterday
+  assert.equal(by.sridevi.carried, true);
+  assert.equal(by.sridevi.previous.date, '2026-12-08');
   const saved = await kv.hgetall('mb:history:v1');
-  assert.ok(saved['new-one'], 'seeded history is written to the store');
+  assert.ok(saved['sridevi'], 'seeded history is written to the store');
 });
 
 test('history: a night market\'s close after midnight completes yesterday, not today', () => {
