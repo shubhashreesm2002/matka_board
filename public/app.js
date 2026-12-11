@@ -217,13 +217,18 @@ function renderHome() {
       </table>
     </div>`;
 
-  // Mirror of the source's own "LIVE UPDATE" box
+  // Live Matka Results: always shown. The source's own "LIVE UPDATE" picks first, then any of our
+  // markets that are live by their timings; a short note when nothing is live.
   const lu = (R.liveUpdates ?? []).filter((l) => R.markets.some((m) => m.slug === l.slug));
-  document.getElementById('liveupd').innerHTML = lu.length
-    ? `<div class="liveupd"><span class="liveupd-h"><i></i>Live Matka Results</span>${lu
-        .map((l) => `<a href="#/m/${l.slug}"><b>${esc(l.name)}</b><span>${esc(l.raw)}</span></a>`)
-        .join('')}</div>`
-    : '';
+  for (const { m, s } of enriched) {
+    if (s.kind === 'live' && !lu.some((l) => l.slug === m.slug)) lu.push({ slug: m.slug, name: m.name, raw: s.today?.raw ?? '***-**-***' });
+  }
+  const nextUp = upNext.find((u) => u.label.startsWith('Open'));
+  document.getElementById('liveupd').innerHTML = `<div class="liveupd"><span class="liveupd-h"><i></i>Live Matka Results</span>${
+    lu.length
+      ? lu.map((l) => `<a href="#/m/${l.slug}"><b>${esc(l.name)}</b><span>${esc(l.raw)}</span></a>`).join('')
+      : `<p class="liveupd-none">No market is live right now.${nextUp ? ` Next: <b>${esc(nextUp.m.name)}</b>, ${esc(nextUp.label.toLowerCase())}.` : ''}</p>`
+  }</div>`;
 
   document.getElementById('live-h').innerHTML = `<span class="chev">❰❰❰</span><i></i><u>MATKA RESULTS BY MARKET</u><span class="c">${counts.live}</span><span class="chev">❱❱❱</span>`;
 

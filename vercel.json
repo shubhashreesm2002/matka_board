@@ -4,13 +4,31 @@
   "buildCommand": "",
   "installCommand": "npm install --omit=dev",
   "outputDirectory": "public",
+  "regions": [
+    "bom1"
+  ],
   "functions": {
-    "api/handler.js": { "maxDuration": 60, "includeFiles": "public/**" }
+    "api/handler.js": {
+      "maxDuration": 60,
+      "includeFiles": "public/**"
+    }
   },
   "rewrites": [
-    { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/healthz", "destination": "/api/handler?__path=/healthz" },
-    { "source": "/admin/api/:path*", "destination": "/api/handler?__path=/admin/api/:path*" },
-    { "source": "/api/:path*", "destination": "/api/handler?__path=/api/:path*" }
+    {
+      "source": "/admin",
+      "destination": "/admin.html"
+    },
+    {
+      "source": "/healthz",
+      "destination": "/api/handler?__path=/healthz"
+    },
+    {
+      "source": "/admin/api/:path*",
+      "destination": "/api/handler?__path=/admin/api/:path*"
+    },
+    {
+      "source": "/api/:path*",
+      "destination": "/api/handler?__path=/api/:path*"
+    }
   ]
 }

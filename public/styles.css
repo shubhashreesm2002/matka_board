@@ -499,3 +499,5 @@ table.chart thead th:first-child { z-index: 3; }
 
 /* ---------- timings table: pink Market / Open / Close header ---------- */
 .timings:not(.rates) th { background: var(--pink); color: #fff; }
+.liveupd-none { margin: 0; padding: 12px 14px; text-align: center; font-size: 14px; color: var(--muted); }
+.liveupd-none b { color: var(--text); }
