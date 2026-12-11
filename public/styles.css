@@ -464,3 +464,8 @@ table.chart thead th:first-child { z-index: 3; }
   #home .digits { margin-left: 0; margin-right: 0; }
   #home .empty-state { padding-left: 14px; padding-right: 14px; }
 }
+
+/* ---------- home: banner, live rows and Number frequency join with no gaps ---------- */
+#home .toolbar { margin-bottom: 0; }
+#home .rlist { border-top: 0; border-bottom: 0; }
+#home .digits { margin-top: 0; }
